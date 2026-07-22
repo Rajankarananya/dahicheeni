@@ -536,7 +536,11 @@
   // ---- unlock check: July 24 only ----
   function isUnlockDay(){
     const now = new Date();
-    return now.getMonth() === 6 && now.getDate() === 24; // July is month index 6
+    const month = now.getMonth(); // July is index 6
+    const day = now.getDate();
+    const unlocked = (month === 6 && day === 24);
+    console.log('[dahi-cheeni] browser date:', now.toString(), '| month:', month, '| day:', day, '| unlocked:', unlocked);
+    return unlocked;
   }
 
   function nextJuly24(){
