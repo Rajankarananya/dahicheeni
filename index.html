@@ -241,6 +241,19 @@
   .reward p.msg.big{ font-family:'Press Start 2P', monospace; font-size:13px; line-height:1.9; color:#8a2020; }
   .reward p.sign{ margin-top:16px; font-style:italic; color:#3a3a3a; }
 
+  /* LOCKED SCREEN */
+  .lock-wrap{ text-align:center; margin: 18px 0 6px 0; }
+  .lock-badge{
+    display:inline-block;
+    font-size: clamp(28px, 8vw, 40px);
+    margin-bottom: 10px;
+  }
+  .lock-panel{ margin: 18px auto 0 auto; padding: 18px 20px; text-align:center; }
+  .lock-panel .ql-title{ font-size:12px; color:#8a2020; text-shadow: 2px 2px 0 var(--gui-dark); margin-bottom:12px; }
+  .lock-panel p{ font-size:21px; line-height:1.55; margin:0; }
+  .lock-cd{ margin: 18px auto 0 auto; padding: 14px 16px; text-align:center; }
+  .lock-cd .sb-label{ font-size:11px; color:#2b1a0a; margin-bottom:10px; letter-spacing:1px; }
+
   /* CLOSING */
   .closer{ text-align:center; padding: 30px 0 4px 0; }
   .closer .banner{
@@ -380,7 +393,67 @@
     </div>
   </div>
 
-  <!-- SCREEN 2 -->
+  <!-- SCREEN 2-LOCKED (shown any day that isn't the 24th) -->
+  <div class="screen hidden" id="screen2locked">
+    <div class="lock-wrap">
+      <div class="lock-badge">🔒</div>
+      <div class="kicker pixel">ITEM CONSUMED... BUT</div>
+      <h1 class="title pixel">QUEST LOG SEALED</h1>
+      <div class="subtitle">This page unlocks on July 24. Not a day before. Rules of the game, babe.</div>
+    </div>
+
+    <div class="cat-panel panel">
+      <div class="cat-sprite">
+        <svg viewBox="0 0 16 16" shape-rendering="crispEdges">
+          <rect x="3" y="9" width="10" height="6" fill="#E8944A"/>
+          <rect x="4" y="15" width="8" height="1" fill="#7A4A1E"/>
+          <rect x="2" y="4" width="12" height="7" fill="#E8944A"/>
+          <rect x="4" y="2" width="2" height="3" fill="#E8944A"/>
+          <rect x="10" y="2" width="2" height="3" fill="#E8944A"/>
+          <rect x="4" y="3" width="1" height="1" fill="#C4712B"/>
+          <rect x="11" y="3" width="1" height="1" fill="#C4712B"/>
+          <rect x="5" y="9" width="6" height="5" fill="#FFF6E6"/>
+          <rect x="4" y="6" width="1" height="2" fill="#C4712B"/>
+          <rect x="6" y="5" width="1" height="2" fill="#C4712B"/>
+          <rect x="9" y="5" width="1" height="2" fill="#C4712B"/>
+          <rect x="11" y="6" width="1" height="2" fill="#C4712B"/>
+          <rect x="5" y="7" width="1" height="1" fill="#1A1A1A"/>
+          <rect x="10" y="7" width="1" height="1" fill="#1A1A1A"/>
+          <rect x="7" y="8" width="2" height="1" fill="#C4712B"/>
+          <rect x="0" y="10" width="3" height="1" fill="#E8944A"/>
+          <rect x="0" y="11" width="2" height="1" fill="#E8944A"/>
+        </svg>
+      </div>
+      <div style="flex:1;">
+        <div class="ql-title pixel">🐾 CANDY BLOCKS THE PATH</div>
+        <div class="speech" id="lockedCatLine">
+          "meow. nice try. this quest log is under a curfew until the 24th. go be strong somewhere else for now."
+        </div>
+      </div>
+    </div>
+
+    <div class="lock-panel panel wood">
+      <div class="ql-title pixel">📜 SEALED QUEST LOG</div>
+      <p>The reward, the reasons, and Candy's real speech are locked until game day. Come back and click the dahi-cheeni again on July 24.</p>
+    </div>
+
+    <div class="lock-cd panel">
+      <div class="sb-label pixel">⏳ UNLOCKS IN</div>
+      <div class="sb-nums">
+        <div class="sb-unit"><span class="sb-num" id="lock-cd-days">–</span><div class="sb-tag">DAYS</div></div>
+        <div class="sb-unit"><span class="sb-num" id="lock-cd-hours">–</span><div class="sb-tag">HRS</div></div>
+        <div class="sb-unit"><span class="sb-num" id="lock-cd-mins">–</span><div class="sb-tag">MIN</div></div>
+        <div class="sb-unit"><span class="sb-num" id="lock-cd-secs">–</span><div class="sb-tag">SEC</div></div>
+      </div>
+    </div>
+
+    <div class="closer">
+      <div class="banner pixel">PATIENCE,<br>HOOMAN</div>
+      <div class="sub-closer">HYROX · JULY 24 · the real message is waiting for you</div>
+    </div>
+  </div>
+
+  <!-- SCREEN 2 (only shown on July 24) -->
   <div class="screen hidden" id="screen2">
     <div class="title-wrap" style="margin-top:14px;">
       <div class="kicker pixel">ITEM CONSUMED</div>
@@ -456,8 +529,26 @@
   const lockedSlots = document.querySelectorAll('[data-slot]');
   const screen1 = document.getElementById('screen1');
   const screen2 = document.getElementById('screen2');
+  const screen2locked = document.getElementById('screen2locked');
   const toast = document.getElementById('toast');
   let used = false;
+
+  // ---- unlock check: July 24 only ----
+  function isUnlockDay(){
+    const now = new Date();
+    const month = now.getMonth(); // July is index 6
+    const day = now.getDate();
+    const unlocked = (month === 6 && day === 24);
+    console.log('[dahi-cheeni] browser date:', now.toString(), '| month:', month, '| day:', day, '| unlocked:', unlocked);
+    return unlocked;
+  }
+
+  function nextJuly24(){
+    const now = new Date();
+    let target = new Date(now.getFullYear(), 6, 24, 0, 0, 0);
+    if(target < now){ target = new Date(now.getFullYear()+1, 6, 24, 0, 0, 0); }
+    return target;
+  }
 
   lockedSlots.forEach(slot => {
     slot.addEventListener('click', () => {
@@ -478,11 +569,18 @@
     toast.classList.add('show');
     setTimeout(()=> toast.classList.remove('show'), 3000);
 
+    const unlocked = isUnlockDay();
+
     screen1.classList.add('fade-out');
     setTimeout(() => {
       screen1.classList.add('hidden');
-      screen2.classList.remove('hidden');
-      screen2.classList.add('fade-in');
+      if(unlocked){
+        screen2.classList.remove('hidden');
+        screen2.classList.add('fade-in');
+      } else {
+        screen2locked.classList.remove('hidden');
+        screen2locked.classList.add('fade-in');
+      }
       window.scrollTo({top:0, behavior:'smooth'});
     }, 500);
   });
@@ -500,6 +598,14 @@
     document.getElementById('cd-hours').textContent = hours;
     document.getElementById('cd-mins').textContent = mins;
     document.getElementById('cd-secs').textContent = secs;
+
+    const ld = document.getElementById('lock-cd-days');
+    if(ld){
+      document.getElementById('lock-cd-days').textContent = days;
+      document.getElementById('lock-cd-hours').textContent = hours;
+      document.getElementById('lock-cd-mins').textContent = mins;
+      document.getElementById('lock-cd-secs').textContent = secs;
+    }
   }
   updateCountdown();
   setInterval(updateCountdown, 1000);
